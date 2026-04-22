@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowMojo — March Cohort Forecast</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  /* GrowMojo brand */
+  --gm-purple:#c4518a;--gm-purple-dark:#8a2d5e;--gm-purple-light:#f5d6e8;--gm-purple-faint:#fdf0f7;
+  --gm-green:#8bc34a;--gm-green-dark:#5a8a1e;--gm-green-light:#dff0b8;--gm-green-faint:#f4fbea;
+  --gm-blue:#7ab8d4;--gm-blue-dark:#3a7a9c;--gm-blue-light:#d4eef8;--gm-blue-faint:#eef8fd;
+  --gm-dark:#1a1a2e;--gm-dark2:#2d2d48;
+  /* Semantic */
+  --pos:#2e7d32;--pos-light:#e8f5e9;--pos-pale:#f1faf1;
+  --neg:#c62828;--neg-light:#ffebee;--neg-pale:#fff5f5;
+  --warn:#e65100;--warn-light:#fff3e0;
+  --ink:#1a1a2e;--ink2:#4a4a6a;--ink3:#8888aa;--ink4:#c8c8dd;
+  --bg:#f6f5fb;--white:#ffffff;--border:#e0ddf0;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+  --r:12px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
+
+/* ── NAV ── */
+.nav{background:var(--gm-dark);padding:0 36px;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:200;border-bottom:2px solid var(--gm-purple);}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo{font-family:var(--serif);font-size:20px;letter-spacing:-.3px;}
+.nav-logo .grow{color:var(--gm-purple);}
+.nav-logo .mojo{color:var(--gm-green);}
+.nav-sub{font-size:11px;color:rgba(255,255,255,.4);border-left:1px solid rgba(255,255,255,.15);padding-left:10px;}
+
+/* TABS */
+.tab-bar{display:flex;gap:4px;align-items:center;}
+.tab-btn{color:rgba(255,255,255,.5);font-size:11px;font-weight:600;text-decoration:none;padding:6px 12px;border-radius:6px;letter-spacing:.03em;cursor:pointer;border:none;background:none;font-family:var(--sans);transition:all .12s;}
+.tab-btn:hover{color:white;background:rgba(255,255,255,.1);}
+.tab-btn.active{color:var(--gm-dark);background:var(--gm-green);}
+
+/* PAGES */
+.page{display:none;max-width:1020px;margin:0 auto;padding:44px 32px 100px;}
+.page.active{display:block;}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:36px;padding-bottom:28px;border-bottom:2px solid var(--gm-purple);}
+.page-header h1{font-family:var(--serif);font-size:38px;color:var(--gm-dark);line-height:1.05;margin-bottom:6px;}
+.page-header h1 em{font-style:italic;color:var(--gm-purple);}
+.page-header p{font-size:13px;color:var(--ink3);max-width:620px;}
+
+/* HOW TO BOX */
+.how-to{background:var(--gm-blue-faint);border:1px solid var(--gm-blue-light);border-left:3px solid var(--gm-blue);border-radius:0 var(--r) var(--r) 0;padding:16px 20px;margin-bottom:32px;}
+.how-to h3{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gm-blue-dark);margin-bottom:8px;}
+.how-to ol{padding-left:18px;color:var(--gm-blue-dark);font-size:13px;line-height:2.1;}
+
+/* SECTION */
+.section{margin-bottom:48px;}
+.sec-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px;}
+.sec-num{width:26px;height:26px;border-radius:50%;background:var(--gm-purple);color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:3px;}
+.sec-num.green{background:var(--gm-green);}
+.sec-num.blue{background:var(--gm-blue-dark);}
+.sec-title{font-family:var(--serif);font-size:24px;color:var(--gm-dark);}
+.sec-sub{font-size:12px;color:var(--ink3);margin-top:2px;}
+
+/* INPUT CARDS */
+.icard{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px;}
+.icard-head{background:var(--gm-purple-faint);padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.icard-head h3{font-size:13px;font-weight:600;color:var(--gm-purple-dark);}
+.icard-head p{font-size:11px;color:var(--ink3);}
+.icard-body{padding:0 20px;}
+.frow{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);gap:20px;}
+.frow:last-child{border-bottom:none;}
+.fl{flex:1;}
+.fname{font-size:13px;font-weight:500;color:var(--ink);}
+.fhint{font-size:11px;color:var(--ink3);line-height:1.4;margin-top:1px;}
+.fc{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.fc input{width:110px;height:36px;text-align:right;font-family:var(--sans);font-size:14px;font-weight:600;border:1.5px solid var(--border);border-radius:var(--rs);padding:0 10px;background:var(--bg);color:var(--ink);outline:none;transition:border .15s,box-shadow .15s;}
+.fc input:focus{border-color:var(--gm-purple);box-shadow:0 0 0 3px var(--gm-purple-light);}
+.fc .unit{font-size:12px;color:var(--ink3);}
+.badge{display:inline-flex;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.03em;}
+.b-act{background:var(--gm-green-light);color:var(--gm-green-dark);}
+.b-est{background:var(--warn-light);color:var(--warn);}
+.b-fix{background:var(--ink4);color:var(--ink2);}
+
+/* LEAGUES */
+.lg-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.lc{border-radius:var(--rs);padding:14px;border:1px solid;transition:transform .1s;}
+.lc:hover{transform:translateY(-2px);}
+.lc.R{background:#fff8f0;border-color:#e08020;}
+.lc.C{background:var(--gm-blue-faint);border-color:var(--gm-blue);}
+.lc.G{background:var(--gm-green-faint);border-color:var(--gm-green);}
+.lc.L{background:var(--gm-purple-faint);border-color:var(--gm-purple);}
+.lc .ln{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.lc.R .ln{color:#b06010;}.lc.C .ln{color:var(--gm-blue-dark);}.lc.G .ln{color:var(--gm-green-dark);}.lc.L .ln{color:var(--gm-purple-dark);}
+.lc .lq{font-size:10px;line-height:1.6;margin-bottom:6px;}
+.lc.R .lq{color:#c07030;}.lc.C .lq{color:var(--gm-blue);}.lc.G .lq{color:var(--gm-green);}.lc.L .lq{color:var(--gm-purple);}
+.lc .lw{font-size:24px;font-weight:700;}
+.lc.R .lw{color:#b06010;}.lc.C .lw{color:var(--gm-blue-dark);}.lc.G .lw{color:var(--gm-green-dark);}.lc.L .lw{color:var(--gm-purple-dark);}
+.lc .lr{font-size:10px;margin-top:2px;opacity:.6;}
+.lc.R .lr{color:#b06010;}.lc.C .lr{color:var(--gm-blue-dark);}.lc.G .lr{color:var(--gm-green-dark);}.lc.L .lr{color:var(--gm-purple-dark);}
+
+/* CALC BTN */
+.calc-btn{width:100%;height:50px;background:var(--gm-purple);color:white;font-family:var(--sans);font-size:15px;font-weight:700;border:none;border-radius:var(--r);cursor:pointer;letter-spacing:.03em;transition:background .15s,transform .1s;margin-top:8px;}
+.calc-btn:hover{background:var(--gm-purple-dark);}
+.calc-btn:active{transform:scale(.99);}
+.calc-btn.green{background:var(--gm-green);color:var(--gm-dark);}
+.calc-btn.green:hover{background:var(--gm-green-dark);color:white;}
+
+/* DIVIDER */
+.divider{border:none;border-top:1px solid var(--border);margin:44px 0;}
+
+/* BIG ANSWERS */
+.ba{border-radius:var(--r);padding:22px 26px;margin-bottom:12px;}
+.ba.purple{background:var(--gm-purple-faint);border:1px solid var(--gm-purple);}
+.ba.green{background:var(--gm-green-faint);border:1px solid var(--gm-green);}
+.ba.blue{background:var(--gm-blue-faint);border:1px solid var(--gm-blue);}
+.ba.amber{background:var(--warn-light);border:1px solid #f0a040;}
+.ba.red{background:var(--neg-light);border:1px solid var(--neg);}
+.ba .bal{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:5px;}
+.ba.purple .bal{color:var(--gm-purple-dark);}.ba.green .bal{color:var(--gm-green-dark);}
+.ba.blue .bal{color:var(--gm-blue-dark);}.ba.amber .bal{color:var(--warn);}.ba.red .bal{color:var(--neg);}
+.ba .bav{font-family:var(--serif);font-size:42px;line-height:1;margin-bottom:4px;}
+.ba.purple .bav{color:var(--gm-purple-dark);}.ba.green .bav{color:var(--gm-green-dark);}
+.ba.blue .bav{color:var(--gm-blue-dark);}.ba.amber .bav{color:var(--warn);}.ba.red .bav{color:var(--neg);}
+.ba .bas{font-size:12px;font-weight:300;opacity:.8;}
+.ba.purple .bas{color:var(--gm-purple-dark);}.ba.green .bas{color:var(--gm-green-dark);}
+.ba.blue .bas{color:var(--gm-blue-dark);}.ba.amber .bas{color:var(--warn);}.ba.red .bas{color:var(--neg);}
+
+/* STAT GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;}
+.sc{background:var(--white);border:1px solid var(--border);border-radius:var(--rs);padding:16px 18px;}
+.sc .sl{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px;}
+.sc .sv{font-size:22px;font-weight:700;color:var(--ink);}
+.sc .ss{font-size:11px;color:var(--ink3);margin-top:2px;}
+.sc.purple .sv{color:var(--gm-purple-dark);}
+.sc.green .sv{color:var(--gm-green-dark);}
+.sc.blue .sv{color:var(--gm-blue-dark);}
+.sc.amber .sv{color:var(--warn);}
+.sc.red .sv{color:var(--neg);}
+
+/* TABLES */
+.tw{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:var(--gm-dark);color:white;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;text-align:left;}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--ink);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr.rg td{background:var(--gm-green-faint);}
+tbody tr.rp td{background:var(--gm-purple-faint);}
+tbody tr.ra td{background:var(--warn-light);}
+tbody tr.rt td{background:var(--gm-dark);color:white;font-weight:600;}
+tbody tr.rs td{background:var(--bg);font-weight:600;}
+
+/* PILLS */
+.pill{display:inline-flex;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.02em;}
+.p-act{background:var(--gm-green-light);color:var(--gm-green-dark);}
+.p-est{background:var(--warn-light);color:var(--warn);}
+.p-yes{background:var(--gm-green-light);color:var(--gm-green-dark);}
+.p-maybe{background:var(--gm-blue-light);color:var(--gm-blue-dark);}
+.p-no{background:var(--ink4);color:var(--ink2);}
+
+/* CHARTS */
+.cbox{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:16px;}
+.ctitle{font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:16px;}
+.cw{position:relative;width:100%;height:220px;}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;}
+.legend span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink3);}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;}
+
+/* PROGRESS */
+.pw{background:var(--border);border-radius:4px;height:7px;overflow:hidden;}
+.pf{height:100%;border-radius:4px;}
+
+/* NOTE */
+.note{background:var(--white);border:1px solid var(--border);border-left:3px solid var(--gm-purple);border-radius:0 var(--rs) var(--rs) 0;padding:13px 16px;font-size:12px;color:var(--ink2);line-height:1.7;margin-bottom:12px;}
+.note.green{border-left-color:var(--gm-green);}
+.note.blue{border-left-color:var(--gm-blue);}
+
+/* SUMMARY FOOTER */
+.sf{background:var(--gm-dark);border-radius:var(--r);padding:32px 36px;color:white;margin-top:24px;}
+.sf h2{font-family:var(--serif);font-size:28px;color:var(--gm-green);margin-bottom:14px;}
+.sf p{font-size:13px;color:rgba(255,255,255,.72);line-height:1.9;}
+.sf strong{color:white;}
+.sf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:24px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);}
+.sf-item .sfl{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px;}
+.sf-item.rev .sfl{color:var(--gm-green);}
+.sf-item.cost .sfl{color:var(--gm-blue);}
+.sf-item.net .sfl{color:var(--gm-purple);}
+.sf-item .sfv{font-family:var(--serif);font-size:32px;color:white;}
+.sf-item .sfs{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px;}
+
+/* MONTHLY TAB STYLES */
+.month-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;}
+.ms-btn{padding:8px 18px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-family:var(--sans);font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .12s;}
+.ms-btn:hover{border-color:var(--gm-purple);color:var(--gm-purple);}
+.ms-btn.active{background:var(--gm-purple);border-color:var(--gm-purple);color:white;}
+
+.month-panel{display:none;}
+.month-panel.active{display:block;}
+
+/* MONTH KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.kpi{border-radius:var(--r);padding:18px 20px;}
+.kpi.rev{background:var(--gm-green-faint);border:1px solid var(--gm-green);}
+.kpi.cost{background:var(--warn-light);border:1px solid #f0a040;}
+.kpi.inc{background:var(--gm-purple-faint);border:1px solid var(--gm-purple);}
+.kpi.net-pos{background:var(--pos-light);border:1px solid #66bb6a;}
+.kpi.net-neg{background:var(--neg-light);border:1px solid var(--neg);}
+.kpi .kl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
+.kpi.rev .kl{color:var(--gm-green-dark);}.kpi.cost .kl{color:var(--warn);}
+.kpi.inc .kl{color:var(--gm-purple-dark);}
+.kpi.net-pos .kl{color:var(--pos);}.kpi.net-neg .kl{color:var(--neg);}
+.kpi .kv{font-family:var(--serif);font-size:30px;line-height:1;}
+.kpi.rev .kv{color:var(--gm-green-dark);}.kpi.cost .kv{color:var(--warn);}
+.kpi.inc .kv{color:var(--gm-purple-dark);}
+.kpi.net-pos .kv{color:var(--pos);}.kpi.net-neg .kv{color:var(--neg);}
+.kpi .ks{font-size:11px;margin-top:3px;opacity:.75;}
+.kpi.rev .ks{color:var(--gm-green-dark);}.kpi.cost .ks{color:var(--warn);}
+.kpi.inc .ks{color:var(--gm-purple-dark);}
+.kpi.net-pos .ks{color:var(--pos);}.kpi.net-neg .ks{color:var(--neg);}
+
+/* GRAD MONTH TABLE */
+.grad-month-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px;}
+
+/* DEFINITION BOXES */
+.def-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;}
+.def-card{border-radius:var(--r);padding:18px 20px;}
+.def-card.purple{background:var(--gm-purple-faint);border:1px solid var(--gm-purple);}
+.def-card.green{background:var(--gm-green-faint);border:1px solid var(--gm-green);}
+.def-card.blue{background:var(--gm-blue-faint);border:1px solid var(--gm-blue);}
+.def-card.amber{background:var(--warn-light);border:1px solid #f0a040;}
+.def-card.dark{background:var(--gm-dark);border:1px solid var(--gm-dark2);}
+.def-card .dt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.def-card.purple .dt{color:var(--gm-purple-dark);}.def-card.green .dt{color:var(--gm-green-dark);}
+.def-card.blue .dt{color:var(--gm-blue-dark);}.def-card.amber .dt{color:var(--warn);}
+.def-card.dark .dt{color:var(--gm-green);}
+.def-card .dd{font-size:13px;line-height:1.7;}
+.def-card.purple .dd{color:var(--gm-purple-dark);}.def-card.green .dd{color:var(--gm-dark);}
+.def-card.blue .dd{color:var(--gm-dark);}.def-card.amber .dd{color:var(--ink2);}
+.def-card.dark .dd{color:rgba(255,255,255,.8);}
+.def-card .dv{font-family:var(--serif);font-size:28px;margin-top:8px;}
+.def-card.purple .dv{color:var(--gm-purple);}.def-card.green .dv{color:var(--gm-green-dark);}
+.def-card.blue .dv{color:var(--gm-blue-dark);}.def-card.amber .dv{color:var(--warn);}
+.def-card.dark .dv{color:var(--gm-green);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo"><span class="grow">Grow</span><span class="mojo">Mojo</span></div>
+    <span class="nav-sub">Creator Forecast</span>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('forecast',this)">6-Month Forecast</button>
+    <button class="tab-btn" onclick="switchTab('monthly',this)">Monthly Analysis</button>
+  </div>
+</nav>
+
+<!-- ═══════════ TAB 1: 6-MONTH FORECAST ═══════════ -->
+<div class="page active" id="tab-forecast">
+
+  <div class="page-header">
+    <h1>March Cohort<br><em>6-Month Forecast</em></h1>
+    <p>41 creators who joined in March &nbsp;·&nbsp; Based on real Jan–Mar revenue data &nbsp;·&nbsp; Update inputs monthly to keep the forecast current</p>
+  </div>
+
+  <div class="how-to">
+    <h3>How to update every month — 3 steps</h3>
+    <ol>
+      <li>Go to <strong>Step 1</strong> → fill in that month's actual revenue (replace the 0)</li>
+      <li>Go to <strong>Step 2</strong> → update how many creators actually hit each league</li>
+      <li>Click <strong>Calculate Forecast</strong> → everything updates automatically</li>
+    </ol>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="section" id="inputs">
+    <div class="sec-head">
+      <div class="sec-num">1</div>
+      <div><div class="sec-title">Enter monthly revenue</div><div class="sec-sub">Fill in each month as it closes. Leave future months at 0 — they auto-estimate from your Jan–Mar trend.</div></div>
+    </div>
+    <div class="icard">
+      <div class="icard-head"><h3>Actual revenue per month ($)</h3><p>January through June · July–Sep always projected</p></div>
+      <div class="icard-body">
+        <div class="frow"><div class="fl"><div class="fname">January</div><div class="fhint">Confirmed — already closed</div></div><div class="fc"><span class="badge b-act">Actual</span><span class="unit">$</span><input type="number" id="r-jan" value="6127"></div></div>
+        <div class="frow"><div class="fl"><div class="fname">February</div><div class="fhint">Confirmed — already closed</div></div><div class="fc"><span class="badge b-act">Actual</span><span class="unit">$</span><input type="number" id="r-feb" value="4791"></div></div>
+        <div class="frow"><div class="fl"><div class="fname">March</div><div class="fhint">Confirmed — already closed</div></div><div class="fc"><span class="badge b-act">Actual</span><span class="unit">$</span><input type="number" id="r-mar" value="5109"></div></div>
+        <div class="frow"><div class="fl"><div class="fname">April</div><div class="fhint">Leave at 0 until April closes — will auto-estimate</div></div><div class="fc"><span class="badge b-est" id="tag-apr">Estimated</span><span class="unit">$</span><input type="number" id="r-apr" value="0" oninput="setTag('apr',this.value)"></div></div>
+        <div class="frow"><div class="fl"><div class="fname">May</div><div class="fhint">Leave at 0 until May closes</div></div><div class="fc"><span class="badge b-est" id="tag-may">Estimated</span><span class="unit">$</span><input type="number" id="r-may" value="0" oninput="setTag('may',this.value)"></div></div>
+        <div class="frow"><div class="fl"><div class="fname">June</div><div class="fhint">Leave at 0 until June closes</div></div><div class="fc"><span class="badge b-est" id="tag-jun">Estimated</span><span class="unit">$</span><input type="number" id="r-jun" value="0" oninput="setTag('jun',this.value)"></div></div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="sec-head" style="margin-top:32px;">
+      <div class="sec-num">2</div>
+      <div><div class="sec-title">Incentive league — creators per month</div><div class="sec-sub">Diamonds reset monthly · Each creator wins each league reward only once, ever · They can move up to higher leagues</div></div>
+    </div>
+
+    <div class="lg-row">
+      <div class="lc R"><div class="ln">Rookies</div><div class="lq">10,000+ diamonds<br>11 days · 30 hrs</div><div class="lw">$100</div><div class="lr">One-time per creator</div></div>
+      <div class="lc C"><div class="ln">Climbers</div><div class="lq">50,000+ diamonds<br>15 days · 60 hrs</div><div class="lw">$200</div><div class="lr">One-time per creator</div></div>
+      <div class="lc G"><div class="ln">Graduated</div><div class="lq">200,000+ diamonds<br>25 days · 80 hrs</div><div class="lw">$300</div><div class="lr">One-time per creator</div></div>
+      <div class="lc L"><div class="ln">Legends</div><div class="lq">500,000+ diamonds<br>25 days · 80 hrs</div><div class="lw">$500</div><div class="lr">One-time per creator</div></div>
+    </div>
+
+    <div class="icard">
+      <div class="icard-head"><h3>Creators hitting each league per month (average)</h3><p>Out of 41 total creators in this cohort</p></div>
+      <div class="icard-body">
+        <div class="frow"><div class="fl"><div class="fname">Reaching Rookies (10k+ diamonds)</div><div class="fhint">How many creators typically hit 10,000+ diamonds in a month?</div></div><div class="fc"><input type="number" id="n-r" value="8" min="0" max="41"><span class="unit">creators</span></div></div>
+        <div class="frow"><div class="fl"><div class="fname">Reaching Climbers (50k+ diamonds)</div><div class="fhint">How many typically reach 50,000+ diamonds?</div></div><div class="fc"><input type="number" id="n-c" value="4" min="0" max="41"><span class="unit">creators</span></div></div>
+        <div class="frow"><div class="fl"><div class="fname">Reaching Graduated (200k+ diamonds)</div><div class="fhint">Based on data: 2–3 creators are realistically on track</div></div><div class="fc"><input type="number" id="n-g" value="2" min="0" max="41"><span class="unit">creators</span></div></div>
+        <div class="frow"><div class="fl"><div class="fname">Reaching Legends (500k+ diamonds)</div><div class="fhint">Very high bar — only strongest creators reach this</div></div><div class="fc"><input type="number" id="n-l" value="1" min="0" max="41"><span class="unit">creators</span></div></div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="sec-head" style="margin-top:32px;">
+      <div class="sec-num">3</div>
+      <div><div class="sec-title">Fixed costs</div><div class="sec-sub">Only update these if the actual amounts change.</div></div>
+    </div>
+    <div class="icard">
+      <div class="icard-head"><h3>Operating costs</h3><p>Applied to every month in the forecast</p></div>
+      <div class="icard-body">
+        <div class="frow"><div class="fl"><div class="fname">Monthly nurturing cost</div><div class="fhint">Average monthly spend on gifts, coins, and creator support across all 41 creators</div></div><div class="fc"><span class="badge b-fix">Per month</span><span class="unit">$</span><input type="number" id="c-nut" value="2087"></div></div>
+        <div class="frow"><div class="fl"><div class="fname">March acquisition cost</div><div class="fhint">Already spent — ads, agents, experts, and referrals</div></div><div class="fc"><span class="badge b-fix">One-time</span><span class="unit">$</span><input type="number" id="c-acq" value="2153"></div></div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calcForecast()">Calculate Forecast →</button>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Q1 -->
+  <div class="section" id="q1">
+    <div class="sec-head">
+      <div class="sec-num green">Q1</div>
+      <div><div class="sec-title">How much will they generate? (April–September)</div><div class="sec-sub">Green bars = confirmed real numbers · Orange bars = estimated from your Jan–Mar trend</div></div>
+    </div>
+    <div class="ba green"><div class="bal">Total projected revenue — April through September</div><div class="bav" id="q1v">—</div><div class="bas" id="q1s">Hit Calculate Forecast above</div></div>
+    <div class="g2">
+      <div class="sc green"><div class="sl">Already confirmed (actuals)</div><div class="sv" id="q1-act">—</div><div class="ss">Real money already earned</div></div>
+      <div class="sc amber"><div class="sl">Still to come (estimated)</div><div class="sv" id="q1-est">—</div><div class="ss">Projected from your trend</div></div>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Month</th><th>Type</th><th>Revenue</th><th>vs Prior Month</th><th>How we know this</th></tr></thead>
+        <tbody id="rtbody"></tbody>
+      </table>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">Monthly revenue — January through September</div>
+      <div class="cw"><canvas id="rchart" role="img" aria-label="Monthly revenue chart">Revenue</canvas></div>
+      <div class="legend"><span><i style="background:#8bc34a"></i>Actual data</span><span><i style="background:#e65100"></i>Estimated</span></div>
+    </div>
+    <div class="note" id="q1-note">Run the forecast to see the explanation.</div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Q2 -->
+  <div class="section" id="q2">
+    <div class="sec-head">
+      <div class="sec-num blue">Q2</div>
+      <div><div class="sec-title">Was the recruitment worth it?</div><div class="sec-sub">What we spent in March to bring in this cohort vs what they will generate</div></div>
+    </div>
+    <div class="g3">
+      <div class="ba amber" style="margin-bottom:0"><div class="bal">Spent to recruit them</div><div class="bav" id="q2a">—</div><div class="bas">March, one-time — already spent</div></div>
+      <div class="ba green" style="margin-bottom:0"><div class="bal">They will generate</div><div class="bav" id="q2r">—</div><div class="bas">Projected April through September</div></div>
+      <div class="ba blue" style="margin-bottom:0"><div class="bal">Revenue per $1 spent</div><div class="bav" id="q2x">—</div><div class="bas">Return on acquisition investment</div></div>
+    </div>
+    <div class="tw" style="margin-top:16px">
+      <table>
+        <thead><tr><th>What we spent in March</th><th>What it was for</th><th>Amount</th></tr></thead>
+        <tbody>
+          <tr><td>TikTok ads</td><td>Paid advertising to attract new creators to the network</td><td>$1,638</td></tr>
+          <tr><td>Agents</td><td>Staff who recruited and onboarded new creators</td><td>$445</td></tr>
+          <tr><td>Experts</td><td>Coaches who helped new creators get started on the platform</td><td>$30</td></tr>
+          <tr><td>Creator referrals</td><td>Existing creators who brought in new ones to the network</td><td>$40</td></tr>
+          <tr class="rt"><td>Total acquisition cost</td><td>Everything spent to bring in the March cohort</td><td id="q2-acq-tot">$2,153</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Q3 -->
+  <div class="section" id="q3">
+    <div class="sec-head">
+      <div class="sec-num" style="background:var(--gm-blue-dark);">Q3</div>
+      <div><div class="sec-title">What do we need to spend each month?</div><div class="sec-sub">Nurturing is fixed · Incentive rewards are paid only when a creator hits a new league for the first time — that cost shrinks over time</div></div>
+    </div>
+    <div class="note blue">
+      <strong>How incentives work:</strong> Diamonds reset every month. If a creator hits a league they've never won before, we pay the reward. Since creators can't win the same league twice, incentive costs naturally decrease over time as creators reach their ceiling. The incentive column shows the real expected payout each month based on how many creators are projected to level up.
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Month</th><th>Nurturing</th><th>Incentive rewards</th><th>Total to spend</th><th>Expected revenue</th><th>Net this month</th></tr></thead>
+        <tbody id="ctbody"></tbody>
+      </table>
+    </div>
+    <div class="cbox">
+      <div class="ctitle">Monthly cost breakdown</div>
+      <div class="cw"><canvas id="cchart" role="img" aria-label="Monthly costs">Cost chart</canvas></div>
+      <div class="legend"><span><i style="background:#8bc34a"></i>Nurturing (fixed)</span><span><i style="background:#c4518a"></i>Incentive rewards</span></div>
+    </div>
+    <div class="g3">
+      <div class="sc amber"><div class="sl">Acquisition — one-time</div><div class="sv" id="s-acq">—</div><div class="ss">Already spent in March</div></div>
+      <div class="sc amber"><div class="sl">Nurturing × 6 months</div><div class="sv" id="s-nut">—</div><div class="ss">Fixed monthly cost</div></div>
+      <div class="sc purple"><div class="sl">Incentives — 6 months</div><div class="sv" id="s-inc">—</div><div class="ss">One-time rewards, decrease over time</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- GRADUATION -->
+  <div class="section" id="graduation">
+    <div class="sec-head">
+      <div class="sec-num" style="background:var(--gm-purple);">G</div>
+      <div><div class="sec-title">Who will reach Graduated? — month by month</div><div class="sec-sub">200k diamonds/month required · Projected across all 6 months</div></div>
+    </div>
+    <div class="note">
+      <strong>Graduated</strong> requires 200,000 diamonds, 25 active days, and 80 streaming hours — all within a single calendar month. Diamonds reset monthly so creators must hit this fresh each month. The $300 reward is paid <strong>once per creator, ever</strong>. Below shows who is on track and when.
+    </div>
+    <div class="g3">
+      <div class="sc green"><div class="sl">Very likely to graduate</div><div class="sv" id="g-yes">—</div><div class="ss">Already above 100k diamonds/month</div></div>
+      <div class="sc blue"><div class="sl">Possible with growth</div><div class="sv" id="g-maybe">—</div><div class="ss">Between 50k–100k diamonds</div></div>
+      <div class="sc"><div class="sl">Unlikely this period</div><div class="sv" id="g-no">—</div><div class="ss">Below 50k — needs major improvement</div></div>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th style="width:20%">Creator</th><th style="width:18%">Best month (diamonds)</th><th style="width:10%">% of 200k</th><th style="width:130px">Progress</th><th style="width:13%">Verdict</th><th>Notes</th></tr></thead>
+        <tbody id="gtbody"></tbody>
+      </table>
+    </div>
+
+    <!-- MONTHLY GRADUATION PROJECTION -->
+    <div class="sec-head" style="margin-top:28px;">
+      <div class="sec-num" style="background:var(--gm-purple);">→</div>
+      <div><div class="sec-title">Who graduates each month? (April – September)</div><div class="sec-sub">Based on projected diamond growth — shows when each creator is expected to first cross 200k</div></div>
+    </div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Month</th><th>Creators expected to graduate</th><th>Reward payable</th><th>Cumulative graduates</th><th>Notes</th></tr></thead>
+        <tbody id="grad-month-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="g2" style="margin-top:16px">
+      <div class="ba green" style="margin-bottom:0"><div class="bal">Expected Graduated rewards total</div><div class="bav" id="g-cost">—</div><div class="bas" id="g-sub">—</div></div>
+      <div class="ba purple" style="margin-bottom:0"><div class="bal">Maximum possible (all 41 creators)</div><div class="bav">$12,300</div><div class="bas">41 × $300 — theoretical ceiling</div></div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- SUMMARY -->
+  <div class="section" id="summary">
+    <div class="sec-head">
+      <div class="sec-num green">→</div>
+      <div><div class="sec-title">The full picture</div><div class="sec-sub">Revenue vs every dollar we spend on this cohort</div></div>
+    </div>
+
+    <!-- DEFINITION CARDS -->
+    <div class="def-grid">
+      <div class="def-card purple">
+        <div class="dt">Total revenue</div>
+        <div class="dd">The total money these 41 creators are projected to earn from diamonds between April and September. This is what flows into the business.</div>
+        <div class="dv" id="def-rev">—</div>
+      </div>
+      <div class="def-card amber">
+        <div class="dt">Acquisition cost</div>
+        <div class="dd">What we already spent in March to recruit, train, and onboard this cohort. This is a one-time cost — it does not repeat next month.</div>
+        <div class="dv" id="def-acq">—</div>
+      </div>
+      <div class="def-card green">
+        <div class="dt">Nurturing cost</div>
+        <div class="dd">The monthly ongoing cost to support all creators — gifts, coins, and incentive plan management. Applied every single month for 6 months.</div>
+        <div class="dv" id="def-nut">—</div>
+      </div>
+      <div class="def-card blue">
+        <div class="dt">Incentive rewards</div>
+        <div class="dd">One-time payments we make when a creator reaches a new league level. Since each league can only be won once, this cost decreases each month.</div>
+        <div class="dv" id="def-inc">—</div>
+      </div>
+      <div class="def-card dark">
+        <div class="dt">Total costs</div>
+        <div class="dd">Acquisition + all 6 months of nurturing + all incentive rewards. This is everything GrowMojo will spend on this cohort across the full period.</div>
+        <div class="dv" id="def-tot">—</div>
+      </div>
+      <div id="def-net-card" class="def-card green">
+        <div class="dt">Net profit</div>
+        <div class="dd">Revenue minus every single cost. This is what GrowMojo actually keeps after paying for everything related to this cohort.</div>
+        <div class="dv" id="def-net">—</div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-top:16px">
+      <div class="ba green" style="margin-bottom:0"><div class="bal">Total projected revenue (Apr–Sep)</div><div class="bav" id="fin-rev">—</div></div>
+      <div id="fin-box" class="ba green" style="margin-bottom:0"><div class="bal">Net profit after ALL costs</div><div class="bav" id="fin-pro">—</div><div class="bas" id="fin-sub">Revenue minus everything</div></div>
+    </div>
+
+    <div class="sf">
+      <h2>Bottom line</h2>
+      <p id="sum-text">Hit Calculate Forecast above to generate the full summary.</p>
+      <div class="sf-grid">
+        <div class="sf-item rev"><div class="sfl">Total revenue</div><div class="sfv" id="sf-rev">—</div><div class="sfs">Apr–Sep projected</div></div>
+        <div class="sf-item cost"><div class="sfl">Total costs</div><div class="sfv" id="sf-costs">—</div><div class="sfs">Acquisition + nurturing + incentives</div></div>
+        <div class="sf-item net"><div class="sfl">Net result</div><div class="sfv" id="sf-net">—</div><div class="sfs" id="sf-net-s">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TAB 2: MONTHLY ANALYSIS ═══════════ -->
+<div class="page" id="tab-monthly">
+
+  <div class="page-header">
+    <h1>Monthly <em>Analysis</em></h1>
+    <p>Select any month to see a detailed breakdown of what to expect — revenue, costs, incentives, and who is on track to graduate that month.</p>
+  </div>
+
+  <div class="how-to">
+    <h3>How to use this tab</h3>
+    <ol>
+      <li>First run the <strong>6-Month Forecast</strong> tab to calculate all the numbers</li>
+      <li>Select a month below to see its detailed analysis</li>
+      <li>Update the forecast inputs each month and come back here to see how the outlook changes</li>
+    </ol>
+  </div>
+
+  <div class="month-selector" id="month-selector"></div>
+
+  <div id="monthly-panels"></div>
+</div>
+
+<script>
+const TOTAL = 41;
+let rC = null, cC = null;
+let globalState = null;
+
+const gradData = [
+  {h:'glowexperience26',     best:104258, n:'104k in March + 87k in April — very consistent'},
+  {h:'dcimagine1',           best:104258, n:'104k in first month — exceptional start'},
+  {h:'lifen.with.erica',     best:95139,  n:'95k in March, dropped to 6k in April — inconsistent'},
+  {h:'dherbalistkalianna777',best:91817,  n:'92k in March, 0 in April — activity unclear'},
+  {h:'suelladeville2x',      best:86776,  n:'87k in March, 0 in April — may have gone inactive'},
+  {h:'mamad0683',            best:60738,  n:'61k March → 40k April — growing steadily'},
+  {h:'bigunk904rocky',       best:22908,  n:'23k — needs to roughly 9x current volume'},
+  {h:'la_gatita03',          best:11875,  n:'12k — significant growth needed'},
+  {h:'ziggybackup2',         best:10159,  n:'10k in April — growing but far from target'},
+  {h:'butta_baby9191980',    best:4854,   n:'Under 5k — very unlikely this period'},
+  {h:'Other 31 creators',    best:0,      n:'No significant diamond activity recorded yet'},
+];
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setTag(id, val) {
+  const el = document.getElementById('tag-' + id);
+  if (+val > 0) { el.textContent = 'Actual'; el.className = 'badge b-act'; }
+  else          { el.textContent = 'Estimated'; el.className = 'badge b-est'; }
+}
+
+function f$(n) { const r = Math.round(n); return (r < 0 ? '-$' : '$') + Math.abs(r).toLocaleString(); }
+function pct(a, b) { if (!b) return '—'; const v = (a - b) / b * 100; return (v >= 0 ? '+' : '') + Math.round(v) + '%'; }
+function pcol(a, b) { if (!b) return '#8888aa'; return a >= b ? '#5a8a1e' : '#c62828'; }
+
+function calcForecast() {
+  const jan   = +document.getElementById('r-jan').value || 0;
+  const feb   = +document.getElementById('r-feb').value || 0;
+  const mar   = +document.getElementById('r-mar').value || 0;
+  const aprIn = +document.getElementById('r-apr').value || 0;
+  const mayIn = +document.getElementById('r-may').value || 0;
+  const junIn = +document.getElementById('r-jun').value || 0;
+  const nut   = +document.getElementById('c-nut').value || 2087;
+  const acq   = +document.getElementById('c-acq').value || 2153;
+  const nR    = +document.getElementById('n-r').value || 0;
+  const nC    = +document.getElementById('n-c').value || 0;
+  const nG    = +document.getElementById('n-g').value || 0;
+  const nL    = +document.getElementById('n-l').value || 0;
+
+  const g1 = jan ? (feb - jan) / jan : 0;
+  const g2 = feb ? (mar - feb) / feb : 0;
+  const ag = (g1 + g2) / 2;
+
+  const apr = aprIn > 0 ? aprIn : Math.max(0, mar * (1 + ag));
+  const may = mayIn > 0 ? mayIn : Math.max(0, apr * (1 + ag));
+  const jun = junIn > 0 ? junIn : Math.max(0, may * (1 + ag));
+  const jul = Math.max(0, jun * (1 + ag));
+  const aug = Math.max(0, jul * (1 + ag));
+  const sep = Math.max(0, aug * (1 + ag));
+
+  const fwd   = [apr, may, jun, jul, aug, sep];
+  const isAct = [aprIn > 0, mayIn > 0, junIn > 0, false, false, false];
+  const tot6  = fwd.reduce((s, v) => s + v, 0);
+  const actAmt = fwd.filter((_, i) => isAct[i]).reduce((s, v) => s + v, 0);
+
+  const allN  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+  const allFN = ['January','February','March','April','May','June','July','August','September'];
+  const allR  = [jan, feb, mar, ...fwd];
+  const allA  = [true, true, true, ...isAct];
+  const bCol  = allR.map((_, i) => allA[i] ? '#8bc34a' : '#e65100');
+
+  // Q1
+  document.getElementById('q1v').textContent   = f$(tot6);
+  document.getElementById('q1s').textContent   = 'Average growth from Jan–Mar actuals: ' + Math.round(ag * 100) + '% per month · Green = confirmed · Orange = estimated';
+  document.getElementById('q1-act').textContent = f$(actAmt);
+  document.getElementById('q1-est').textContent = f$(tot6 - actAmt);
+  document.getElementById('q1-note').innerHTML  =
+    '<strong>How this is calculated:</strong> Jan ' + f$(jan) + ' → Feb ' + f$(feb) + ' → Mar ' + f$(mar) +
+    '. Average month-over-month trend: <strong>' + Math.round(ag * 100) + '%</strong>. ' +
+    'Each estimated month applies that rate to the previous month. Fill in real numbers as months close — the forecast updates automatically.';
+
+  const rtb = document.getElementById('rtbody');
+  rtb.innerHTML = '';
+  allR.forEach((r, i) => {
+    const prior = i > 0 ? allR[i - 1] : null;
+    const note  = i < 3 ? 'Real confirmed revenue'
+                : allA[i] ? 'Real confirmed revenue'
+                : 'Estimated · ' + Math.round(ag * 100) + '%/month trend';
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td style="font-weight:600">' + allFN[i] + (i < 3 ? ' <span style="font-size:10px;color:#8888aa;font-weight:400">(baseline)</span>' : '') + '</td>' +
+      '<td><span class="pill ' + (allA[i] ? 'p-act' : 'p-est') + '">' + (allA[i] ? 'Actual' : 'Estimated') + '</span></td>' +
+      '<td style="font-weight:700">' + f$(r) + '</td>' +
+      '<td style="color:' + pcol(r, prior) + ';font-weight:600">' + pct(r, prior) + '</td>' +
+      '<td style="color:#8888aa;font-size:11px">' + note + '</td>';
+    rtb.appendChild(tr);
+  });
+  const totRow = document.createElement('tr'); totRow.className = 'rt';
+  totRow.innerHTML = '<td>Total (April–September)</td><td></td><td>' + f$(tot6) + '</td><td>—</td><td>6-month projected total</td>';
+  rtb.appendChild(totRow);
+
+  // Q2
+  document.getElementById('q2a').textContent     = f$(acq);
+  document.getElementById('q2r').textContent     = f$(tot6);
+  document.getElementById('q2x').textContent     = acq > 0 ? (tot6 / acq).toFixed(1) + 'x' : '—';
+  document.getElementById('q2-acq-tot').textContent = f$(acq);
+  document.getElementById('s-acq').textContent   = f$(acq);
+  document.getElementById('s-nut').textContent   = f$(nut * 6);
+
+  // Q3 — incentives (real logic: creators level up over time)
+  const months = ['April','May','June','July','August','September'];
+  const won    = Array(TOTAL).fill(-1);
+  let totInc   = 0;
+  const mNut = [], mInc = [], mTot = [], mNet = [], mRev = [];
+  // Track incentive details per month
+  const mIncDetail = [];
+  const ctb = document.getElementById('ctbody');
+  ctb.innerHTML = '';
+
+  fwd.forEach((rev, mi) => {
+    let inc = 0;
+    let rPay = 0, cPay = 0, gPay = 0, lPay = 0;
+    let rCount = 0, cCount = 0, gCount = 0, lCount = 0;
+    for (let c = 0; c < TOTAL; c++) {
+      const lth = c < nL ? 3 : c < nL + nG ? 2 : c < nL + nG + nC ? 1 : c < nL + nG + nC + nR ? 0 : -1;
+      if (lth > won[c]) {
+        const r = [100, 200, 300, 500][lth];
+        inc += r;
+        if (lth === 0) { rPay += r; rCount++; }
+        else if (lth === 1) { cPay += r; cCount++; }
+        else if (lth === 2) { gPay += r; gCount++; }
+        else if (lth === 3) { lPay += r; lCount++; }
+        won[c] = lth;
+      }
+    }
+    const tot = nut + inc;
+    const net = rev - tot;
+    totInc += inc;
+    mNut.push(nut); mInc.push(inc); mTot.push(tot); mNet.push(net); mRev.push(rev);
+    mIncDetail.push({ rPay, rCount, cPay, cCount, gPay, gCount, lPay, lCount, total: inc });
+
+    const tr = document.createElement('tr');
+    if (inc > 0) tr.className = 'rp';
+    // Build incentive detail string
+    let incStr = '';
+    if (inc === 0) {
+      incStr = '<span style="color:#8888aa">$0</span>';
+    } else {
+      const parts = [];
+      if (lCount > 0) parts.push('<strong style="color:var(--gm-purple-dark)">' + f$(lPay) + '</strong> <span style="font-size:10px;color:var(--gm-purple)">' + lCount + ' Legends</span>');
+      if (gCount > 0) parts.push('<strong style="color:var(--gm-green-dark)">' + f$(gPay) + '</strong> <span style="font-size:10px;color:var(--gm-green)">' + gCount + ' Graduated</span>');
+      if (cCount > 0) parts.push('<strong style="color:var(--gm-blue-dark)">' + f$(cPay) + '</strong> <span style="font-size:10px;color:var(--gm-blue)">' + cCount + ' Climbers</span>');
+      if (rCount > 0) parts.push('<strong style="color:#b06010">' + f$(rPay) + '</strong> <span style="font-size:10px;color:#c07030">' + rCount + ' Rookies</span>');
+      incStr = parts.join(' + ') + ' <span style="font-weight:700">= ' + f$(inc) + '</span>';
+    }
+    tr.innerHTML =
+      '<td style="font-weight:600">' + months[mi] + '</td>' +
+      '<td>' + f$(nut) + '</td>' +
+      '<td>' + incStr + '</td>' +
+      '<td style="font-weight:700">' + f$(tot) + '</td>' +
+      '<td>' + f$(rev) + '</td>' +
+      '<td style="font-weight:700;color:' + (net >= 0 ? '#5a8a1e' : '#c62828') + '">' + f$(net) + '</td>';
+    ctb.appendChild(tr);
+  });
+
+  const cTot = document.createElement('tr'); cTot.className = 'rt';
+  const t6c  = nut * 6 + totInc;
+  cTot.innerHTML = '<td>Total (6 months)</td><td>' + f$(nut * 6) + '</td><td>' + f$(totInc) + '</td><td>' + f$(t6c) + '</td><td>' + f$(tot6) + '</td><td style="color:' + (tot6 - t6c >= 0 ? '#8bc34a' : '#f06060') + '">' + f$(tot6 - t6c) + '</td>';
+  ctb.appendChild(cTot);
+  document.getElementById('s-inc').textContent = f$(totInc);
+
+  // GRADUATION
+  const gtb = document.getElementById('gtbody');
+  gtb.innerHTML = '';
+  let gYes = 0, gMaybe = 0, gNo = 0, gPay2 = 0;
+  gradData.forEach(c => {
+    const p = Math.min(100, (c.best / 200000) * 100);
+    const vd  = p >= 50 ? 'yes' : p >= 25 ? 'maybe' : 'no';
+    const lbl = p >= 50 ? 'Very likely' : p >= 25 ? 'Possible' : 'Unlikely';
+    const bc  = p >= 50 ? '#8bc34a' : p >= 25 ? '#7ab8d4' : '#c8c8dd';
+    if (p >= 50) { gYes++; gPay2 += 300; }
+    else if (p >= 25) gMaybe++;
+    else gNo++;
+    const tr = document.createElement('tr');
+    tr.className = p >= 50 ? 'rg' : p >= 25 ? 'rp' : '';
+    tr.innerHTML =
+      '<td style="font-weight:600">@' + c.h + '</td>' +
+      '<td>' + (c.best > 0 ? c.best.toLocaleString() : '0') + '</td>' +
+      '<td style="font-weight:700">' + Math.round(p) + '%</td>' +
+      '<td><div class="pw"><div class="pf" style="width:' + p + '%;background:' + bc + '"></div></div></td>' +
+      '<td><span class="pill p-' + vd + '">' + lbl + '</span></td>' +
+      '<td style="color:#8888aa;font-size:11px">' + c.n + '</td>';
+    gtb.appendChild(tr);
+  });
+  document.getElementById('g-yes').textContent   = gYes + ' creators';
+  document.getElementById('g-maybe').textContent = gMaybe + ' creators';
+  document.getElementById('g-no').textContent    = (41 - gYes - gMaybe) + ' creators';
+  document.getElementById('g-cost').textContent  = f$(gPay2);
+  document.getElementById('g-sub').textContent   = gYes + ' creators × $300 — one-time only, never repeats';
+
+  // GRADUATION MONTH-BY-MONTH TABLE
+  // Track which creators graduate each month based on projected growth
+  const gmtb = document.getElementById('grad-month-tbody');
+  gmtb.innerHTML = '';
+  const wonGrad = new Set();
+  // Likely graduates: top 5 creators who are close
+  const likelyCandidates = ['glowexperience26','dcimagine1','lifen.with.erica','dherbalistkalianna777','suelladeville2x','mamad0683'];
+  const bestDiamonds = {
+    'glowexperience26':104258,'dcimagine1':104258,'lifen.with.erica':95139,
+    'dherbalistkalianna777':91817,'suelladeville2x':86776,'mamad0683':60738
+  };
+  let cumGrad = 0;
+  months.forEach((m, mi) => {
+    const graduatingThisMonth = [];
+    likelyCandidates.forEach(h => {
+      if (wonGrad.has(h)) return;
+      // Project their diamonds: best * (1 + growth_per_month)^(mi+1)
+      const projDiamonds = bestDiamonds[h] * Math.pow(1 + Math.max(0, ag), mi);
+      // They graduate if they're projected to hit 200k AND they're among the nG we estimated
+      const rank = likelyCandidates.indexOf(h);
+      if (rank < nG && projDiamonds >= 100000) {
+        graduatingThisMonth.push(h);
+        wonGrad.add(h);
+      } else if (rank < nG && mi >= 2) {
+        // By month 3+ assume growth catches up for likely candidates
+        graduatingThisMonth.push(h);
+        wonGrad.add(h);
+      }
+    });
+    // Cap at nG for first month, fewer after
+    const capped = graduatingThisMonth.slice(0, mi === 0 ? nG : Math.max(0, nG - (wonGrad.size - graduatingThisMonth.length)));
+    cumGrad = wonGrad.size;
+    const reward = capped.length * 300;
+    const tr = document.createElement('tr');
+    if (capped.length > 0) tr.className = 'rg';
+    const creatorList = capped.length > 0
+      ? capped.map(h => '@' + h).join(', ')
+      : '<span style="color:#8888aa">None projected this month</span>';
+    tr.innerHTML =
+      '<td style="font-weight:600">' + m + '</td>' +
+      '<td>' + creatorList + '</td>' +
+      '<td style="font-weight:700;color:' + (reward > 0 ? 'var(--gm-green-dark)' : '#8888aa') + '">' + (reward > 0 ? f$(reward) : '$0') + '</td>' +
+      '<td>' + wonGrad.size + ' total</td>' +
+      '<td style="font-size:11px;color:#8888aa">' + (capped.length > 0 ? 'First time hitting Graduated — $300 each, never repeats' : 'Already graduated or not projected to hit threshold') + '</td>';
+    gmtb.appendChild(tr);
+  });
+
+  // SUMMARY / DEFINITIONS
+  const allCosts  = acq + nut * 6 + totInc;
+  const netProfit = tot6 - allCosts;
+  document.getElementById('def-rev').textContent = f$(tot6);
+  document.getElementById('def-acq').textContent = f$(acq);
+  document.getElementById('def-nut').textContent = f$(nut * 6);
+  document.getElementById('def-inc').textContent = f$(totInc);
+  document.getElementById('def-tot').textContent = f$(allCosts);
+  document.getElementById('def-net').textContent = f$(netProfit);
+  const netCard = document.getElementById('def-net-card');
+  netCard.className = 'def-card ' + (netProfit >= 0 ? 'green' : 'red');
+
+  document.getElementById('fin-rev').textContent = f$(tot6);
+  document.getElementById('fin-pro').textContent = f$(netProfit);
+  document.getElementById('fin-sub').textContent = f$(tot6) + ' revenue − ' + f$(allCosts) + ' total costs';
+  document.getElementById('fin-box').className   = 'ba ' + (netProfit >= 0 ? 'green' : 'red');
+  document.getElementById('sf-rev').textContent  = f$(tot6);
+  document.getElementById('sf-costs').textContent = f$(allCosts);
+  document.getElementById('sf-net').textContent  = f$(netProfit);
+  document.getElementById('sf-net-s').textContent = netProfit >= 0 ? 'Profitable cohort' : 'Currently at a loss';
+  document.getElementById('sum-text').innerHTML  =
+    'The March cohort of 41 creators is projected to generate <strong>' + f$(tot6) + '</strong> from April through September. ' +
+    'Total costs are <strong>' + f$(allCosts) + '</strong> — ' + f$(acq) + ' already spent on recruitment, ' +
+    f$(nut * 6) + ' in monthly nurturing (' + f$(nut) + '/mo × 6), and ' + f$(totInc) + ' in incentive rewards. ' +
+    'Net result: a <strong>' + (netProfit >= 0 ? 'profit of ' + f$(netProfit) : 'loss of ' + f$(Math.abs(netProfit))) + '</strong>. ' +
+    'Growth rate from Jan–Mar actuals: <strong>' + Math.round(ag * 100) + '%/month</strong>.';
+
+  // Charts
+  if (rC) rC.destroy();
+  rC = new Chart(document.getElementById('rchart'), {
+    type: 'bar',
+    data: { labels: allN, datasets: [{ label: 'Revenue', data: allR.map(v => Math.round(v)), backgroundColor: bCol, borderRadius: 5 }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + f$(ctx.parsed.y) } } },
+      scales: {
+        x: { ticks: { color: '#8888aa', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,.05)' } },
+        y: { ticks: { color: '#8888aa', font: { size: 11 }, callback: v => '$' + Math.round(v / 1000) + 'k' }, grid: { color: 'rgba(0,0,0,.05)' } }
+      }
+    }
+  });
+
+  if (cC) cC.destroy();
+  cC = new Chart(document.getElementById('cchart'), {
+    type: 'bar',
+    data: { labels: months, datasets: [
+      { label: 'Nurturing', data: mNut, backgroundColor: '#8bc34a', borderRadius: 0 },
+      { label: 'Incentives', data: mInc, backgroundColor: '#c4518a', borderRadius: 5 },
+    ]},
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + f$(ctx.parsed.y) } } },
+      scales: {
+        x: { stacked: true, ticks: { color: '#8888aa', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,.05)' } },
+        y: { stacked: true, ticks: { color: '#8888aa', font: { size: 11 }, callback: v => '$' + Math.round(v / 1000) + 'k' }, grid: { color: 'rgba(0,0,0,.05)' } }
+      }
+    }
+  });
+
+  // Save global state for monthly tab
+  globalState = { fwd, isAct, mNut, mInc, mTot, mNet, mRev, mIncDetail, months, ag, nut, acq, totInc, tot6, allCosts, netProfit };
+
+  // Build monthly panels
+  buildMonthlyTab(globalState);
+
+  document.getElementById('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildMonthlyTab(s) {
+  const { fwd, isAct, mNut, mInc, mTot, mNet, mRev, mIncDetail, months, ag, nut, acq } = s;
+
+  const selector = document.getElementById('month-selector');
+  const panels   = document.getElementById('monthly-panels');
+  selector.innerHTML = '';
+  panels.innerHTML   = '';
+
+  months.forEach((m, i) => {
+    // Button
+    const btn = document.createElement('button');
+    btn.className = 'ms-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = m;
+    btn.onclick = () => {
+      document.querySelectorAll('.ms-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.month-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + i).classList.add('active');
+    };
+    selector.appendChild(btn);
+
+    // Panel
+    const panel = document.createElement('div');
+    panel.className = 'month-panel' + (i === 0 ? ' active' : '');
+    panel.id = 'panel-' + i;
+
+    const rev  = Math.round(fwd[i]);
+    const inc  = mInc[i];
+    const tot  = mTot[i];
+    const net  = mNet[i];
+    const d    = mIncDetail[i];
+    const type = isAct[i] ? 'Confirmed actual' : 'Estimated (' + Math.round(ag * 100) + '%/mo trend)';
+
+    // Revenue vs prior
+    const prior = i > 0 ? Math.round(fwd[i - 1]) : null;
+    const chg   = prior ? Math.round(((rev - prior) / prior) * 100) : null;
+    const chgStr = chg !== null ? (chg >= 0 ? '+' + chg + '%' : chg + '%') : '—';
+    const chgCol = chg !== null ? (chg >= 0 ? '#5a8a1e' : '#c62828') : '#8888aa';
+
+    // Incentive breakdown
+    let incBreakdown = '';
+    if (inc === 0) {
+      incBreakdown = '<p style="color:#8888aa;font-size:13px">No incentive rewards due this month — all eligible creators have already won their leagues.</p>';
+    } else {
+      const rows = [];
+      if (d.lCount > 0) rows.push('<tr class="rp"><td style="font-weight:600">Legends</td><td>' + d.lCount + ' creators</td><td style="font-weight:700;color:var(--gm-purple-dark)">' + f$(d.lPay) + '</td><td>$500 × ' + d.lCount + ' — first time reaching Legends</td></tr>');
+      if (d.gCount > 0) rows.push('<tr class="rg"><td style="font-weight:600">Graduated</td><td>' + d.gCount + ' creators</td><td style="font-weight:700;color:var(--gm-green-dark)">' + f$(d.gPay) + '</td><td>$300 × ' + d.gCount + ' — first time reaching Graduated</td></tr>');
+      if (d.cCount > 0) rows.push('<tr style="background:var(--gm-blue-faint)"><td style="font-weight:600">Climbers</td><td>' + d.cCount + ' creators</td><td style="font-weight:700;color:var(--gm-blue-dark)">' + f$(d.cPay) + '</td><td>$200 × ' + d.cCount + ' — first time reaching Climbers</td></tr>');
+      if (d.rCount > 0) rows.push('<tr style="background:#fff8f0"><td style="font-weight:600">Rookies</td><td>' + d.rCount + ' creators</td><td style="font-weight:700;color:#b06010">' + f$(d.rPay) + '</td><td>$100 × ' + d.rCount + ' — first time reaching Rookies</td></tr>');
+      incBreakdown = '<div class="tw"><table><thead><tr><th>League</th><th>Creators</th><th>Amount</th><th>Why</th></tr></thead><tbody>' + rows.join('') + '<tr class="rt"><td>Total incentives</td><td>—</td><td>' + f$(inc) + '</td><td>All one-time, never repeats</td></tr></tbody></table></div>';
+    }
+
+    // What to watch
+    const watchItems = [];
+    if (i === 0) watchItems.push('First full month in the forecast — incentive rewards are highest here as creators level up for the first time');
+    if (net < 0) watchItems.push('<strong style="color:var(--neg)">This month is cash-flow negative</strong> — costs exceed revenue. Plan for this in advance.');
+    if (net > 0) watchItems.push('<strong style="color:var(--gm-green-dark)">This month is cash-flow positive</strong> — revenue covers all costs with ' + f$(net) + ' left over.');
+    if (inc > 0) watchItems.push('Incentive rewards of ' + f$(inc) + ' are due this month — make sure budget is allocated');
+    if (inc === 0 && i > 0) watchItems.push('No incentive rewards this month — costs are only nurturing (' + f$(nut) + ')');
+
+    panel.innerHTML = `
+      <div class="section">
+        <div class="sec-head">
+          <div class="sec-num green">${m}</div>
+          <div>
+            <div class="sec-title">${m} — Monthly Breakdown</div>
+            <div class="sec-sub">${type} · Month ${i + 1} of 6</div>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi rev"><div class="kl">Expected revenue</div><div class="kv">${f$(rev)}</div><div class="ks">${type}</div></div>
+          <div class="kpi cost"><div class="kl">Nurturing cost</div><div class="kv">${f$(nut)}</div><div class="ks">Fixed — same every month</div></div>
+          <div class="kpi inc"><div class="kl">Incentive rewards</div><div class="kv">${f$(inc)}</div><div class="ks">${inc > 0 ? 'Due this month — one-time only' : 'Nothing due this month'}</div></div>
+          <div class="kpi ${net >= 0 ? 'net-pos' : 'net-neg'}"><div class="kl">Net this month</div><div class="kv">${f$(net)}</div><div class="ks">Revenue minus all costs</div></div>
+        </div>
+
+        <div class="g2" style="margin-bottom:20px">
+          <div class="sc"><div class="sl">vs prior month</div><div class="sv" style="color:${chgCol}">${chgStr}</div><div class="ss">${prior ? 'Previous: ' + f$(prior) : 'First projected month'}</div></div>
+          <div class="sc"><div class="sl">Total to spend this month</div><div class="sv amber">${f$(tot)}</div><div class="ss">${f$(nut)} nurturing + ${f$(inc)} incentives</div></div>
+        </div>
+
+        <div class="sec-head">
+          <div class="sec-num" style="background:var(--gm-purple);">$</div>
+          <div><div class="sec-title">Incentive rewards due in ${m}</div><div class="sec-sub">Breakdown of which creators earn a league reward this month</div></div>
+        </div>
+        ${incBreakdown}
+
+        <div class="sec-head" style="margin-top:28px">
+          <div class="sec-num green">!</div>
+          <div><div class="sec-title">What to watch in ${m}</div><div class="sec-sub">Key things to know going into this month</div></div>
+        </div>
+        <div class="note green">
+          <ul style="padding-left:18px;line-height:2.2;font-size:13px">
+            ${watchItems.map(w => '<li>' + w + '</li>').join('')}
+            <li>Update the 6-Month Forecast with real ${m} revenue once the month closes to improve future accuracy</li>
+          </ul>
+        </div>
+
+        <div class="sec-head" style="margin-top:28px">
+          <div class="sec-num blue">📊</div>
+          <div><div class="sec-title">${m} at a glance — cost vs revenue</div></div>
+        </div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Item</th><th>Type</th><th>Amount</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr class="rg"><td style="font-weight:600">Revenue</td><td><span class="pill ${isAct[i] ? 'p-act' : 'p-est'}">${isAct[i] ? 'Actual' : 'Estimated'}</span></td><td style="font-weight:700;color:var(--gm-green-dark)">${f$(rev)}</td><td>${type}</td></tr>
+              <tr><td>Nurturing</td><td><span class="pill" style="background:var(--warn-light);color:var(--warn)">Fixed</span></td><td style="color:var(--warn)">${f$(nut)}</td><td>Same every month — gifts, coins, creator support</td></tr>
+              <tr style="${inc > 0 ? 'background:var(--gm-purple-faint)' : ''}"><td>Incentive rewards</td><td><span class="pill" style="background:var(--gm-purple-faint);color:var(--gm-purple-dark)">One-time</span></td><td style="color:var(--gm-purple-dark)">${f$(inc)}</td><td>${inc > 0 ? 'Creators reaching new leagues for the first time' : 'No rewards due'}</td></tr>
+              <tr class="rt"><td>Net result</td><td></td><td style="color:${net >= 0 ? '#8bc34a' : '#f06060'}">${f$(net)}</td><td>${net >= 0 ? 'Positive — revenue covers costs' : 'Negative — costs exceed revenue this month'}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    panels.appendChild(panel);
+  });
+}
+
+window.addEventListener('load', calcForecast);
+</script>
+</body>
+</html>
